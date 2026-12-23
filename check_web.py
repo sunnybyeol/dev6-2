@@ -24,8 +24,9 @@ def main():
         env = os.environ.copy()
         env['NOTE_DB_PATH'] = str(Path(folder) / 'test.db')
         process = subprocess.Popen(
-            [sys.executable, '-m', 'uvicorn', 'main:app', '--host', '127.0.0.1', '--port', str(port)],
-            cwd=Path(__file__).parent, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            [sys.executable, 'test_server.py', str(port)],
+            cwd=Path(__file__).parent, env=env, stdin=subprocess.PIPE,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         opener = urllib.request.build_opener(NoRedirect)
         base = f'http://127.0.0.1:{port}'
@@ -71,8 +72,19 @@ def main():
             print('없는 노트:', status)
             print('웹 검증 통과')
         finally:
-            process.terminate()
-            process.wait(timeout=10)
+            if process.poll() is None:
+                try:
+                    process.stdin.write(b'stop\n')
+                    process.stdin.flush()
+                except BrokenPipeError:
+                    pass
+                finally:
+                    process.stdin.close()
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.terminate()
+                    process.wait(timeout=10)
 
 
 if __name__ == '__main__':
