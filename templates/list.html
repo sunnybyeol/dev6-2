@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<h1>노트 목록</h1>
+{% if missing %}<p class="error">해당 노트를 찾을 수 없습니다.</p>{% endif %}
+<form method="get"><label>제목 검색 <input name="q" value="{{ q }}"></label><button>검색</button></form>
+<ul>{% for note in notes %}<li><a href="/notes/{{ note.id }}">{{ note.title }}</a></li>
+{% else %}<li>노트가 없습니다.</li>{% endfor %}</ul>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ note.title }}</h1><p>번호 {{ note.id }} · 작성 {{ note.created_at }}</p>
+<pre>{{ note.body }}</pre><a href="/notes/{{ note.id }}/edit">수정</a>
+<form method="post" action="/notes/{{ note.id }}/delete"><button>삭제</button></form>
+<a href="/notes">목록으로</a>
+{% endblock %}
